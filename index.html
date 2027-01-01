@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'"
+  /><title>Atlas Crypto</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #091221;
+      color: #e5ecff;
+      margin: 24px;
+      font:
+        14px/1.95 Tahoma,
+        Arial,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    b {
+      color: #6cead0;
+    }
+    h2,
+    h3,
+    p {
+      margin: 5px 0;
+    }
+    section,
+    aside,
+    article {
+      background: #101f34;
+      border: 1px solid #233651;
+      border-radius: 15px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 235px;
+      gap: 14px;
+    }
+    button,
+    input,
+    select {
+      background: #1c304a;
+      color: white;
+      border: 1px solid #324964;
+      border-radius: 9px;
+      padding: 8px;
+      font: inherit;
+    }
+    button,
+    label,
+    select,
+    tr {
+      cursor: pointer;
+    }
+    button:hover,
+    tr:hover,
+    .sel {
+      background: #213f54;
+    }
+    #go {
+      background: #68ecc7;
+      color: #083133;
+      font-weight: bold;
+      padding: 9px 25px;
+    }
+    label {
+      display: block;
+      padding: 6px 0;
+    }
+    input[type="checkbox"] {
+      accent-color: #68ecc7;
+    }
+    small,
+    #status {
+      color: #a4bad6;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      white-space: nowrap;
+      font:
+        14px/3 Arial,
+        Tahoma;
+    }
+    td {
+      border-top: 1px solid #263854;
+      direction: ltr;
+    }
+    th {
+      color: #9aafcc;
+      font-weight: 400;
+    }
+    .pos {
+      color: #65ebc3;
+    }
+    .neg {
+      color: #ff869c;
+    }
+    .muted {
+      color: #90a6c8;
+    }
+    #list {
+      max-height: 335px;
+      overflow: auto;
+    }
+    #detail {
+      min-height: 210px;
+    }
+    #why span {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: #192e47;
+      margin: 3px;
+    }
+    canvas {
+      width: 100%;
+      height: 212px;
+    }
+    #key {
+      width: 100%;
+    }
+    progress {
+      width: 100%;
+      height: 5px;
+      accent-color: #61dcd1;
+    }
+    #warn {
+      color: #ffc886;
+    }
+    #q {
+      width: 125px;
+    }
+  </style>
+  <header>
+    <h2><b>◈ ATLAS</b>　رادار فیوچرز</h2>
+    <small>Bybit · USDT Perpetual　 /　CoinGecko</small>
+  </header>
+  <nav>
+    بازه<select id="t">
+      <option value="15">۱۵ دقیقه</option>
+      <option value="60">۱ ساعت</option>
+      <option value="240" selected>۴ ساعت</option>
+      <option value="D">روزانه</option></select
+    >پرحجم‌ترین‌ها<select id="count">
+      <option>20</option>
+      <option selected>50</option>
+      <option>100</option>
+      <option>150</option></select
+    ><button id="go">اسکن بازار</button>
+  </nav>
+  <progress id="prog" value="0"></progress>
+  <div id="status">
+    برای دریافت داده تازه اسکن را بزنید. این برنامه معامله نمی‌کند.
+  </div>
+  <div id="warn"></div>
+  <main>
+    <div>
+      <section>
+        <div class="row">
+          <h3>فرصت‌ها</h3>
+          <input id="q" placeholder="جستجوی نماد" /><select id="filter">
+            <option value="all">همه</option>
+            <option value="1">لانگ</option>
+            <option value="-1">شورت</option>
+            <option value="0">صبر</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </section>
+      <article id="detail">
+        نماد را انتخاب کنید تا نمودار و دلیل رأی‌ها نمایش داده شود.
+      </article>
+    </div>
+    <aside>
+      <div class="row">
+        <b>روش‌های تحلیل</b><button id="all">همه</button
+        ><button id="none">هیچ</button>
+      </div>
+      <div id="checks"></div>
+      <hr />
+      <small
+        >کلید Demo اختیاری CoinGecko برای داده‌های بنیادی؛ ذخیره نمی‌شود.</small
+      ><input
+        id="key"
+        type="password"
+        autocomplete="off"
+        placeholder="CoinGecko Demo API key"
+      />
+      <p id="info"></p>
+      <small
+        >امتیاز از ۱۰۰− تا ۱۰۰+ است، نه احتمال برد. داده مفقود رأی ندارد. ورود
+        فرضی روی پولبک ۰٫۲۵ ATR از آخرین بسته‌شدن است؛ قیمت لحظه‌ای نیست. سطوح
+        را قبل از معامله بازبینی کنید. اهرم می‌تواند منجر به لیکویید شدن
+        شود.</small
+      >
+    </aside>
+  </main>
+  <script src="engine.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      num = (x) => Number(x.toPrecision(6)).toString(),
+      tone = (x) => (x > 0 ? "pos" : x < 0 ? "neg" : "muted"),
+      side = (x) => (x > 0 ? "لانگ" : x < 0 ? "شورت" : "صبر");
+    let rows = [],
+      selected = "",
+      ids = [],
+      busy = false,
+      stop = false,
+      tf;
+    $("checks").innerHTML = names
+      .map((n) => `<label><input type=checkbox checked> ${n}</label>`)
+      .join("");
+    const boxes = [...document.querySelectorAll("label input")];
+    for (const k of ["all", "none"])
+      $(k).onclick = () => {
+        boxes.forEach((b) => (b.checked = k === "all"));
+        render();
+      };
+    $("checks").onchange = render;
+    $("filter").onchange = render;
+    $("q").oninput = render;
+    function render() {
+      ids = boxes.flatMap((b, i) => (b.checked ? [i] : []));
+      $("info").textContent = ids.length
+        ? ids.length + " روش انتخاب شده"
+        : "یک روش را انتخاب کنید";
+      const view = rows
+        .map((r) => ({ ...r, ...plan(r, ids) }))
+        .filter(
+          (r) =>
+            r.s.includes($("q").value.toUpperCase().trim()) &&
+            ($("filter").value === "all" || r.d == $("filter").value),
+        )
+        .sort(
+          (a, b) =>
+            Math.abs(b.d) - Math.abs(a.d) ||
+            Math.abs(b.score) - Math.abs(a.score),
+        );
+      if (!ids.length || !view.length) {
+        $("list").textContent = "نتیجه‌ای نیست";
+        $("detail").textContent = "—";
+        return;
+      }
+      const r = view.find((x) => x.s === selected) || view[0];
+      selected = r.s;
+      $("list").innerHTML =
+        "<table><tr><th>نماد<th>آخرین لحظه اسکن<th>جهت<th>امتیاز<th>ورود<th>ضرر<th>هدف</tr>" +
+        view
+          .map(
+            (x) =>
+              `<tr class="${x.s === selected ? "sel" : ""}"><td>${x.s.slice(0, -4)}<td>${num(x.last)}<td class=${tone(x.d)}>${x.n ? side(x.d) : "بدون داده"}<td>${x.n ? Math.round(x.score * 100) : "—"}<td>${x.d ? num(x.e) : "—"}<td>${x.d ? num(x.stop) : "—"}<td>${x.d ? num(x.tp) : "—"}</tr>`,
+          )
+          .join("") +
+        "</table>";
+      [...$("list").querySelectorAll("tr")].slice(1).forEach(
+        (el, i) =>
+          (el.onclick = () => {
+            selected = view[i].s;
+            render();
+          }),
+      );
+      const z = sample(r.b, ids),
+        g = r.g;
+      $("detail").innerHTML =
+        `<div class=row><b>${r.s} · ${tf}</b><small>بسته‌شدن ${num(r.p)} · ${new Date(r.end).toLocaleString("fa-IR")} محلی</small></div><canvas id=chart width=1050 height=270></canvas><small>۸۰ کندل بسته · ${r.n} رأی موجود از ${ids.length} · فاندینگ ${r.f == null ? "—" : (100 * r.f).toFixed(4) + "%"}</small><div id=why>${ids.map((i) => `<span class=${tone(r.votes[i])}>${names[i]} ${r.votes[i] == null ? "ناموجود" : r.votes[i] > 0 ? "↑" : r.votes[i] < 0 ? "↓" : "•"}</span>`).join("")}</div><p id=cg></p><small>مرور تکنیکال ۱۰ پنجرهٔ ۱۲ کندلی، بدون فاندینگ و بنیادی: هدف ${z.hit} · ضرر ${z.loss} · باز ${z.open} · بدون ورود ${z.miss} · باقی بدون سیگنال. بدون هزینه و لغزش؛ نه پیش‌بینی بازده.</small>`;
+      $("cg").textContent = g
+        ? `${g.name} · ارزش بازار $${Number(g.market_cap).toLocaleString()} · FDV $${Number(g.fully_diluted_valuation).toLocaleString()} · حجم روز $${Number(g.total_volume).toLocaleString()}`
+        : "تطبیق بنیادی موجود نیست";
+      const ctx = $("chart").getContext("2d"),
+        bars = r.b.slice(-80),
+        levels = r.d
+          ? [
+              [r.e, "#b1cbff", "E"],
+              [r.tp, "#65ebc3", "TP"],
+              [r.stop, "#ff869c", "SL"],
+            ]
+          : [],
+        prices = levels.map((x) => x[0]),
+        h = Math.max(...bars.map((x) => x[2]), ...prices),
+        l = Math.min(...bars.map((x) => x[3]), ...prices),
+        y = (x) => 15 + (240 * (h - x)) / (h - l || 1);
+      ctx.direction = "ltr";
+      ctx.font = "16px monospace";
+      ctx.fillStyle = "#728eaf";
+      for (let i = 0; i <= 4; i++) {
+        ctx.fillRect(0, 15 + i * 60, 890, 1);
+        ctx.fillText(num(h - (i * (h - l)) / 4), 900, 20 + i * 60);
+      }
+      bars.forEach(([t, o, h, l, c], i) => {
+        ctx.fillStyle = c >= o ? "#65ebc3" : "#ff869c";
+        ctx.fillRect(i * 11 + 5, y(h), 1, y(l) - y(h));
+        ctx.fillRect(
+          i * 11 + 2,
+          y(Math.max(c, o)),
+          7,
+          Math.max(2, Math.abs(y(c) - y(o))),
+        );
+      });
+      for (const [x, color, n] of levels) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, y(x), 880, 1);
+        ctx.fillText(n, 885, y(x));
+      }
+    }
+    $("go").onclick = async () => {
+      if (busy) {
+        stop = true;
+        return;
+      }
+      busy = true;
+      stop = false;
+      rows = [];
+      selected = "";
+      render();
+      $("warn").textContent = "";
+      $("go").textContent = "توقف";
+      $("status").textContent = "دریافت بازار…";
+      $("prog").value = 0;
+      const t = $("t").value,
+        limit = +$("count").value,
+        ms = t === "D" ? 86400000 : +t * 60000;
+      tf = $("t").selectedOptions[0].textContent;
+      let fail = 0;
+      try {
+        const { rows: ticks, time } = await api.get("tick"),
+          coins = new Map();
+        const top = ticks
+          .filter(
+            (x) =>
+              /^[A-Z0-9]{1,25}USDT$/.test(x.symbol) &&
+              +x.turnover24h > 0 &&
+              +x.lastPrice > 0 &&
+              +x.nextFundingTime > 0,
+          )
+          .sort((x, y) => y.turnover24h - x.turnover24h)
+          .slice(0, limit);
+        if (!top.length) throw Error("No tickers");
+        try {
+          for (const g of await api.get(
+            "coins",
+            null,
+            null,
+            $("key").value.trim(),
+          )) {
+            const s = g.symbol.toUpperCase() + "USDT";
+            coins.set(s, coins.has(s) ? null : g);
+          }
+        } catch (e) {
+          $("warn").textContent =
+            "CoinGecko در دسترس نیست؛ بنیادی حذف شد. " + e.message;
+        }
+        for (let i = 0; i < top.length && !stop; i++) {
+          const x = top[i],
+            s = x.symbol;
+          $("status").textContent = `${i + 1} / ${top.length} · ${s}`;
+          try {
+            const res = await api.get("bars", s, t),
+              b = res.rows
+                .map((a) => a.map(Number))
+                .reverse()
+                .filter((a) => a[0] + ms <= time);
+            if (
+              b.length < 220 ||
+              b.at(-1)[0] + ms * 2 <= time ||
+              b.some(
+                (a, j) =>
+                  a.length < 7 ||
+                  !a.every(Number.isFinite) ||
+                  a[3] <= 0 ||
+                  (j && a[0] - b[j - 1][0] !== ms),
+              )
+            )
+              throw Error("Incomplete history");
+            const g = coins.get(s),
+              f =
+                x.fundingRate && Number.isFinite(+x.fundingRate)
+                  ? +x.fundingRate
+                  : null;
+            rows.push({
+              s,
+              b,
+              g,
+              f,
+              last: +x.lastPrice,
+              end: b.at(-1)[0] + ms,
+              ...analyze(b, f, g),
+            });
+          } catch (e) {
+            fail++;
+            if (fail >= 4 && !rows.length) throw e;
+            if (/429|403|10006/.test(e.message)) throw e;
+          }
+          $("prog").value = (i + 1) / top.length;
+          if (i % 10 === 0) render();
+          await new Promise((r) => setTimeout(r, 140));
+        }
+        $("status").textContent =
+          `${stop ? "متوقف" : "پایان"} · ${new Date(time).toLocaleString("fa-IR")} · ${rows.length} نماد · بنیادی ${rows.filter((r) => r.votes[10] != null).length} · رد/خطا ${fail} · برای به‌روزرسانی دوباره اسکن کنید`;
+      } catch (e) {
+        $("status").textContent =
+          "اسکن ناقص؛ اتصال، ساعت و دسترسی Bybit را بررسی کنید. " + e.message;
+      } finally {
+        busy = false;
+        $("go").textContent = "اسکن بازار";
+        render();
+      }
+    };
+    render();
+  </script>
+</html>

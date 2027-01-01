@@ -1,0 +1,33 @@
+{
+  "name": "atlas-crypto-desk",
+  "productName": "Atlas Crypto",
+  "version": "1.0.0",
+  "description": "Persian perpetual market scanner",
+  "author": "Atlas",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test.js",
+    "pack": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "41.10.7",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.atlas.cryptodesk",
+    "files": [
+      "main.js",
+      "preload.js",
+      "engine.js",
+      "index.html"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": null
+    }
+  }
+}
